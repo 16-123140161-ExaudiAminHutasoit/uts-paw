@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Laporan Tugas 3 — Aplikasi UTS dengan PostgreSQL (123140161)</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; margin: 32px; color: #1f2937; line-height: 1.5; font-size: 13px; }
+    h1 { font-size: 20px; margin-bottom: 4px; color: #111827; }
+    h2 { font-size: 15px; margin-top: 22px; border-bottom: 1px solid #d1d5db; padding-bottom: 4px; color: #1e3a8a; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 12px; }
+    th, td { border: 1px solid #d1d5db; padding: 6px 8px; text-align: left; }
+    th { background: #f3f4f6; }
+    pre { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; font-size: 11px; overflow-x: auto; white-space: pre-wrap; }
+    .meta { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; }
+    .note { background: #fefce8; border: 1px solid #fde047; border-radius: 6px; padding: 10px 14px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Laporan Praktikum P12 Bagian 4 — Aplikasi UTS dengan PostgreSQL</h1>
+  <div class="meta">
+    <strong>Nama:</strong> Exaudi Amin Hutasoit &nbsp;|&nbsp;
+    <strong>NIM:</strong> 123140161 &nbsp;|&nbsp;
+    <strong>Kelas:</strong> RB &nbsp;|&nbsp;
+    <strong>Tema UTS:</strong> Resep Masakan Nusantara<br />
+    <strong>Repositori UTS:</strong> https://github.com/16-123140161-ExaudiAminHutasoit/uts-paw (Branch: <code>p12-postgresql</code>)<br />
+    <strong>Commit B4-1:</strong> <code>162e676cfdadcf407a729307258e02f12c1077d1</code> &nbsp;|&nbsp;
+    <strong>Commit B4-2:</strong> <code>d5205450ea01e5990888e4cd93094d19caea7c71</code> &nbsp;|&nbsp;
+    <strong>Commit B4-3:</strong> <code>8a807c8773bb783da5a3aefdd3ddeebd3ee73d51</code>
+  </div>
+
+  <h2>1. Rancangan Basis Data dan Diagram ERD (<code>uts_123140161</code>)</h2>
+  <p>Basis data terdiri dari dua tabel berelasi satu-ke-banyak (<code>kategori</code> 1..* <code>item</code>) dengan kebijakan <code>ON DELETE RESTRICT</code> pada <code>item.kategori_id</code> dan indeks <code>ix_item_kategori_id</code>.</p>
+  <svg width="620" height="165" viewBox="0 0 620 165" xmlns="http://www.w3.org/2000/svg" style="border:1px solid #e5e7eb;border-radius:6px;background:#fff;">
+    <rect x="20" y="30" width="210" height="80" rx="6" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.5"/>
+    <rect x="20" y="30" width="210" height="26" rx="6" fill="#1e3a8a"/>
+    <text x="125" y="47" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">kategori</text>
+    <text x="32" y="75" font-size="11" fill="#111">PK  id : SERIAL</text>
+    <text x="32" y="95" font-size="11" fill="#111">UQ  nama : VARCHAR(50) NOT NULL</text>
+
+    <line x1="230" y1="70" x2="320" y2="70" stroke="#1e3a8a" stroke-width="1.5"/>
+    <text x="275" y="62" font-size="11" fill="#1e3a8a" text-anchor="middle">1 : N (RESTRICT)</text>
+
+    <rect x="320" y="10" width="280" height="145" rx="6" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.5"/>
+    <rect x="320" y="10" width="280" height="26" rx="6" fill="#1e3a8a"/>
+    <text x="460" y="27" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">item</text>
+    <text x="332" y="52" font-size="11" fill="#111">PK  id : SERIAL</text>
+    <text x="332" y="68" font-size="11" fill="#111">UQ  judul : VARCHAR(120) CHECK(len &gt;= 3)</text>
+    <text x="332" y="84" font-size="11" fill="#111">FK  kategori_id : INT (INDEX)</text>
+    <text x="332" y="100" font-size="11" fill="#111">    daerah_asal : VARCHAR(80)</text>
+    <text x="332" y="116" font-size="11" fill="#111">    waktu_masak : VARCHAR(40)</text>
+    <text x="332" y="132" font-size="11" fill="#111">    tingkat_kesulitan : VARCHAR(10) CHECK</text>
+    <text x="332" y="148" font-size="11" fill="#111">    dibuat_pada : TIMESTAMPTZ DEFAULT now()</text>
+  </svg>
+
+  <h2>2. Hasil Pengujian Endpoint API (<code>uji_api.py</code>)</h2>
+  <table>
+    <thead><tr><th>Endpoint</th><th>Input</th><th>Status</th><th>Catatan</th></tr></thead>
+    <tbody>
+      <tr><td>GET /kategori</td><td>-</td><td>200</td><td>6 kategori</td></tr>
+      <tr><td>GET /items</td><td>-</td><td>200</td><td>10 item awal hasil seed.py</td></tr>
+      <tr><td>GET /items?cari=Rendang&amp;kategori=Daging</td><td>cari &amp; kategori</td><td>200</td><td>1 cocok</td></tr>
+      <tr><td>GET /items/1</td><td>-</td><td>200</td><td>Naniura</td></tr>
+      <tr><td>GET /items/9999</td><td>-</td><td>404</td><td>Item tidak ditemukan</td></tr>
+      <tr><td>POST /items</td><td>Sate Lilit (Sedang)</td><td>201</td><td>id=11, tingkatKesulitan dinormalkan ke "sedang"</td></tr>
+      <tr><td>POST /items</td><td>judul duplikat</td><td>409</td><td>Judul resep sudah ada</td></tr>
+      <tr><td>POST /items</td><td>judul=Ab</td><td>422</td><td>String should have at least 3 characters</td></tr>
+      <tr><td>PUT /items/11</td><td>judul &amp; kesulitan baru</td><td>200</td><td>Sate Lilit Bali</td></tr>
+      <tr><td>DELETE /items/11</td><td>-</td><td>204</td><td>Terhapus</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Bukti Ketahanan Data Setelah Restart Server &amp; Verifikasi <code>psql</code></h2>
+  <p>Pengujian dilakukan dengan menambah resep baru (<code>Rawon</code>) via <code>POST /items</code>, menghentikan proses server FastAPI sepenuhnya, menyalakan server baru, lalu memeriksa <code>GET /items</code> dan <code>psql</code> (kredensial disamarkan).</p>
+  <pre>=== 1. Server pertama (PID 16380), GET /items awal &amp; POST /items ===
+Jumlah awal: 10
+POST status: 201 | {"id":12,"judul":"Rawon","kategori":"Daging","daerahAsal":"Jawa Timur","waktuMasak":"2 - 3 jam","tingkatKesulitan":"sedang"}
+
+=== 2. Server dimatikan, nyalakan server baru (PID 22740), GET /items ===
+Jumlah sesudah restart: 11
+Item terakhir: {"id":12,"judul":"Rawon","kategori":"Daging","daerahAsal":"Jawa Timur","waktuMasak":"2 - 3 jam","tingkatKesulitan":"sedang"}
+
+=== 3. Cek langsung di psql (DATABASE_URL=postgresql+psycopg://postgres:******@localhost:5432/uts_123140161) ===
+ id |      judul       | kategori |   daerah_asal    |  waktu_masak  | tingkat_kesulitan
+----+------------------+----------+------------------+---------------+-------------------
+  1 | Naniura          | Ikan     | Sumatera Utara   | 3 - 6 jam     | sulit
+  2 | Pempek           | Ikan     | Sumatera Selatan | 1 - 1,5 jam   | sedang
+  ...
+ 10 | Pindang Patin    | Ikan     | Sumatera Selatan | 30 - 60 menit | mudah
+ 12 | Rawon            | Daging   | Jawa Timur       | 2 - 3 jam     | sedang
+(11 rows)</pre>
+
+  <div class="note">
+    <strong>Catatan Tangkapan Layar Browser:</strong> Saat pembuatan laporan otomatis ini, Chrome remote debugging tidak aktif sehingga tangkapan layar interaktif browser perlu diambil langsung oleh mahasiswa sebelum unggah akhir: (1) Halaman Swagger UI <code>http://localhost:8000/docs</code>, dan (2) Halaman aplikasi React <code>http://localhost:5173/koleksi</code> yang memuat data dari PostgreSQL.
+  </div>
+</body>
+</html>
