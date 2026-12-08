@@ -1,14 +1,26 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { expect, test, vi } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import App from './App.jsx'
 import JudulHalaman from './components/JudulHalaman.jsx'
 import KotakPencarian from './components/KotakPencarian.jsx'
 import KartuItem from './components/KartuItem.jsx'
 import PesanStatus from './components/PesanStatus.jsx'
+import { KoleksiProvider } from './context/KoleksiProvider.jsx'
+import useKoleksi from './hooks/useKoleksi.js'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 // Test 1: Rute tidak dikenal menampilkan 404
 test('rute tidak dikenal menampilkan 404', () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => [],
+  })
+
   render(
     <MemoryRouter initialEntries={['/tidak-ada']}>
       <App />
@@ -79,4 +91,46 @@ test('PesanStatus error menampilkan role alert', () => {
   render(<PesanStatus jenis="error">Gagal memuat data</PesanStatus>)
 
   expect(screen.getByRole('alert')).toHaveTextContent('Gagal memuat data')
+})
+
+// Test 7: KoleksiProvider memuat data dari API menggunakan fetch
+function PengujiProvider() {
+  const { items, loading, error } = useKoleksi()
+  if (loading) return <p>Memuat...</p>
+  if (error) return <p role="alert">{error}</p>
+  return (
+    <ul>
+      {items.map((i) => (
+        <li key={i.id}>{i.judul}</li>
+      ))}
+    </ul>
+  )
+}
+
+test('KoleksiProvider memuat daftar item dari API via fetch', async () => {
+  const fetchPalsu = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => [
+      {
+        id: 1,
+        judul: 'Naniura',
+        kategori: 'Ikan',
+        daerahAsal: 'Sumatera Utara',
+        waktuMasak: '3 - 6 jam',
+        tingkatKesulitan: 'sulit',
+      },
+    ],
+  })
+
+  render(
+    <KoleksiProvider>
+      <PengujiProvider />
+    </KoleksiProvider>,
+  )
+
+  await waitFor(() => {
+    expect(screen.getByText('Naniura')).toBeInTheDocument()
+  })
+  expect(fetchPalsu).toHaveBeenCalledTimes(1)
 })

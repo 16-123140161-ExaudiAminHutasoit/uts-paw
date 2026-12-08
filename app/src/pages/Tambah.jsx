@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import useKoleksi from '../hooks/useKoleksi.js'
@@ -17,17 +16,26 @@ export default function Tambah() {
   const navigate = useNavigate()
   const [form, setForm] = useState(AWAL)
   const [galat, setGalat] = useState('')
+  const [menyimpan, setMenyimpan] = useState(false)
 
   const ubah = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
-  const simpan = (e) => {
+  const simpan = async (e) => {
     e.preventDefault()
     if (form.judul.trim().length < 3) {
       setGalat('Judul wajib diisi, minimal 3 karakter.')
       return
     }
-    tambah({ ...form, judul: form.judul.trim() })
-    navigate('/koleksi')
+    try {
+      setMenyimpan(true)
+      setGalat('')
+      await tambah({ ...form, judul: form.judul.trim() })
+      navigate('/koleksi')
+    } catch (err) {
+      setGalat(err.message || 'Gagal menyimpan data ke server.')
+    } finally {
+      setMenyimpan(false)
+    }
   }
 
   return (
@@ -66,7 +74,9 @@ export default function Tambah() {
         <option value="Sulit">Sulit</option>
       </select>
 
-      <button type="submit">Simpan</button>
+      <button type="submit" disabled={menyimpan}>
+        {menyimpan ? 'Menyimpan...' : 'Simpan'}
+      </button>
     </form>
   )
 }
