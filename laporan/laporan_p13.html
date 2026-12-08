@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tugas 4 Pengembangan Aplikasi Web — Exaudi Amin Hutasoit (123140161)</title>
+  <style>
+    @page { size: A4; margin: 20mm 18mm; }
+    body { font-family: Arial, "Segoe UI", sans-serif; color: #111827; line-height: 1.5; font-size: 12.5px; margin: 0; }
+    .page-break { page-break-before: always; }
+    h1 { font-size: 22px; margin: 0 0 6px; color: #111827; }
+    .subtitle { font-size: 15px; color: #374151; margin: 0 0 14px; }
+    h2 { font-size: 16px; color: #0f766e; border-bottom: 1.5px solid #0f766e; padding-bottom: 4px; margin: 20px 0 10px; }
+    .identitas { margin-bottom: 16px; line-height: 1.7; }
+    .identitas b { display: inline-block; width: 82px; }
+    .commit-list { font-size: 12px; line-height: 1.7; }
+    .commit-row { display: flex; justify-content: space-between; gap: 12px; }
+    .commit-url { color: #1d4ed8; font-size: 11px; }
+    .code-box { background: #1e293b; color: #e2e8f0; border-radius: 6px; padding: 10px 12px; font-family: Consolas, monospace; font-size: 11px; white-space: pre-wrap; margin: 8px 0; }
+    .shot { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin-top: 6px; }
+    .caption { font-style: italic; font-size: 11.5px; color: #374151; margin: 4px 0 14px; }
+    .qa { background: #f8fafc; border-left: 3px solid #0f766e; padding: 8px 12px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <!-- HALAMAN 1 -->
+  <h1>Tugas 4 Pengembangan Aplikasi Web</h1>
+  <p class="subtitle">Integrasi Fitur AI pada Website UTS: Resep Masakan Nusantara</p>
+
+  <div class="identitas">
+    <div><b>Nama</b>: Exaudi Amin Hutasoit</div>
+    <div><b>NIM</b>: 123140161</div>
+    <div><b>Kelas</b>: RB</div>
+    <div><b>Teknologi</b>: React + Vite, FastAPI, Pydantic, httpx, Ollama (<code>llama3.1:8b</code>), PostgreSQL</div>
+  </div>
+
+  <h2>1. Tautan Repository</h2>
+  <p><strong>Branch <code>p13-ai</code>:</strong><br />
+  <a href="https://github.com/16-123140161-ExaudiAminHutasoit/uts-paw/tree/p13-ai">https://github.com/16-123140161-ExaudiAminHutasoit/uts-paw/tree/p13-ai</a></p>
+
+  <div class="commit-list">
+    <div class="commit-row">
+      <span>- <code>4fb14e7</code> Tambah endpoint POST /ai/saran-resep dengan validasi Pydantic dan 502</span>
+      <span class="commit-url">https://github.com/16-123140161-ExaudiAminHutasoit/uts-paw/commit/4fb14e7</span>
+    </div>
+    <div class="commit-row">
+      <span>- <code>04b7a38</code> Tambah tombol Saran AI, AbortController, dan label Dibuat AI di Tambah.jsx</span>
+      <span class="commit-url">https://github.com/16-123140161-ExaudiAminHutasoit/uts-paw/commit/04b7a38</span>
+    </div>
+  </div>
+
+  <h2>2. Alasan Memilih Alat (Tiga Pertanyaan)</h2>
+  <div class="qa">
+    <strong>1. Apakah fitur ini benar-benar membutuhkan AI?</strong><br />
+    Ya, untuk fitur <em>Saran Kategori &amp; Tingkat Kesulitan</em> dari judul resep yang bebas diketik pengguna (misalnya "Soto Banjar" atau "Opor Ayam"), aturan <code>if/else</code> biasa sulit mencakup ratusan nama masakan daerah. Sebaliknya, pencarian judul dan validasi panjang judul tetap memakai aturan biasa.
+  </div>
+  <div class="qa">
+    <strong>2. Alat dan model apa yang dipilih, serta mengapa?</strong><br />
+    Dipilih <strong>FastAPI + <code>httpx</code> + Pydantic</strong> memanggil <strong>Ollama lokal (<code>llama3.1:8b</code>)</strong> melalui endpoint OpenAI-compatible <code>/v1/chat/completions</code>. Alasannya: ringan, gratis berjalan lokal tanpa membocorkan data ke luar, kunci dan URL disimpan aman di <code>api/.env</code>, serta mudah diganti ke penyedia lain cukup dengan mengubah <code>.env</code>.
+  </div>
+  <div class="qa">
+    <strong>3. Bagaimana menjaga keamanan dan kendali manusia?</strong><br />
+    Prompt sistem memaksa format JSON dan mengabaikan instruksi injeksi; keluaran divalidasi ketat dengan <code>SaranResepOut.model_validate_json</code> (gagal &rarr; HTTP <code>502</code>). Di React, tersedia tombol <strong>Batalkan</strong> (<code>AbortController</code>), status perkiraan waktu, badge <strong>"Dibuat AI"</strong>, dan seluruh kolom tetap bisa diedit pengguna sebelum disimpan.
+  </div>
+
+  <!-- HALAMAN 2 -->
+  <div class="page-break"></div>
+  <h2>3. Tangkapan Layar /docs dan Pengujian Endpoint AI</h2>
+  <img class="shot" src="docs_p13.png" alt="Swagger UI dengan endpoint /ai/saran-resep" />
+  <p class="caption">Gambar 1. Swagger UI (/docs) menampilkan endpoint baru POST /ai/saran-resep.</p>
+
+  <div class="code-box">POST /ai/saran-resep {"judul": "Soto Banjar", "daerahAsal": "Kalimantan Selatan", "waktuMasak": "1 jam"}
+-&gt; 200 OK
+{"kategori": "Ikan", "tingkatKesulitan": "sedang", "catatan": "Memerlukan waktu yang cukup lama untuk memasak kuah dan daging."}
+
+POST /ai/saran-resep {"judul": "Ab"}
+-&gt; 422 Unprocessable Entity (judul minimal 3 karakter)</div>
+  <p class="caption">Gambar 2. Hasil uji nyata endpoint POST /ai/saran-resep terhadap model Ollama llama3.1:8b.</p>
+
+  <!-- HALAMAN 3 -->
+  <div class="page-break"></div>
+  <h2>4. Tangkapan Layar Halaman React (/tambah)</h2>
+  <img class="shot" src="tambah_ai.png" alt="Halaman Tambah Resep dengan tombol Beri Saran AI" />
+  <p class="caption">Gambar 3. Halaman Tambah Resep menampilkan tombol "Beri Saran AI" dan kolom kategori/kesulitan yang dapat diedit.</p>
+
+  <div class="code-box">npm run build -&gt; built in 243ms (0 errors)
+npm run lint  -&gt; Found 0 warnings and 0 errors
+npm test      -&gt; 8 passed (8 tests, termasuk uji tombol Beri Saran AI &amp; label "Dibuat AI")</div>
+  <p class="caption">Gambar 4. Hasil verifikasi build, linter, dan unit test frontend.</p>
+</body>
+</html>
