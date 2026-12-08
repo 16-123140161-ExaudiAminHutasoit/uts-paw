@@ -8,6 +8,7 @@ import KartuItem from './components/KartuItem.jsx'
 import PesanStatus from './components/PesanStatus.jsx'
 import { KoleksiProvider } from './context/KoleksiProvider.jsx'
 import useKoleksi from './hooks/useKoleksi.js'
+import Tambah from './pages/Tambah.jsx'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -133,4 +134,43 @@ test('KoleksiProvider memuat daftar item dari API via fetch', async () => {
     expect(screen.getByText('Naniura')).toBeInTheDocument()
   })
   expect(fetchPalsu).toHaveBeenCalledTimes(1)
+})
+
+// Test 8: Tombol Beri Saran AI di Tambah mengisi saran dan menampilkan label Dibuat AI
+test('Tambah menampilkan label Dibuat AI dan mengisi saran yang bisa diedit', async () => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+    if (String(url).includes('/ai/saran-resep')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          kategori: 'Ayam',
+          tingkatKesulitan: 'sedang',
+          catatan: 'Masakan ayam khas Nusantara.',
+        }),
+      }
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => [],
+    }
+  })
+
+  render(
+    <MemoryRouter>
+      <KoleksiProvider>
+        <Tambah />
+      </KoleksiProvider>
+    </MemoryRouter>,
+  )
+
+  fireEvent.change(screen.getByLabelText('Judul'), { target: { value: 'Opor Ayam' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Beri Saran AI' }))
+
+  await waitFor(() => {
+    expect(screen.getByText('Dibuat AI')).toBeInTheDocument()
+  })
+  expect(screen.getByLabelText('Kategori')).toHaveValue('Ayam')
+  expect(screen.getByLabelText('Tingkat Kesulitan')).toHaveValue('Sedang')
 })
