@@ -2,95 +2,187 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <title>Laporan Tugas 3 — Aplikasi UTS dengan PostgreSQL (123140161)</title>
+  <title>Tugas 3 Pengembangan Aplikasi Web — Exaudi Amin Hutasoit (123140161)</title>
   <style>
-    body { font-family: "Segoe UI", Arial, sans-serif; margin: 32px; color: #1f2937; line-height: 1.5; font-size: 13px; }
-    h1 { font-size: 20px; margin-bottom: 4px; color: #111827; }
-    h2 { font-size: 15px; margin-top: 22px; border-bottom: 1px solid #d1d5db; padding-bottom: 4px; color: #1e3a8a; }
-    table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 12px; }
-    th, td { border: 1px solid #d1d5db; padding: 6px 8px; text-align: left; }
-    th { background: #f3f4f6; }
-    pre { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; font-size: 11px; overflow-x: auto; white-space: pre-wrap; }
-    .meta { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; }
-    .note { background: #fefce8; border: 1px solid #fde047; border-radius: 6px; padding: 10px 14px; margin-top: 10px; }
+    @page { size: A4; margin: 20mm 18mm; }
+    body { font-family: Arial, "Segoe UI", sans-serif; color: #111827; line-height: 1.5; font-size: 12.5px; margin: 0; }
+    .page-break { page-break-before: always; }
+    h1 { font-size: 22px; margin: 0 0 6px; color: #111827; }
+    .subtitle { font-size: 15px; color: #374151; margin: 0 0 14px; }
+    h2 { font-size: 16px; color: #0f766e; border-bottom: 1.5px solid #0f766e; padding-bottom: 4px; margin: 22px 0 10px; }
+    .identitas { margin-bottom: 16px; line-height: 1.7; }
+    .identitas b { display: inline-block; width: 78px; }
+    .commit-list { font-size: 12px; line-height: 1.7; }
+    .commit-row { display: flex; justify-content: space-between; gap: 12px; }
+    .commit-url { color: #1d4ed8; text-decoration: none; font-size: 11px; }
+    a { color: #1d4ed8; }
+    .code-box { background: #1e293b; color: #e2e8f0; border-radius: 6px; padding: 10px 12px; font-family: Consolas, monospace; font-size: 11px; white-space: pre-wrap; margin: 8px 0; }
+    .shot { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin-top: 6px; }
+    .caption { font-style: italic; font-size: 11.5px; color: #374151; margin: 4px 0 14px; }
+    ul { margin: 8px 0 0 18px; padding: 0; }
+    li { margin-bottom: 5px; }
   </style>
 </head>
 <body>
-  <h1>Laporan Praktikum P12 Bagian 4 — Aplikasi UTS dengan PostgreSQL</h1>
-  <div class="meta">
-    <strong>Nama:</strong> Exaudi Amin Hutasoit &nbsp;|&nbsp;
-    <strong>NIM:</strong> 123140161 &nbsp;|&nbsp;
-    <strong>Kelas:</strong> RB &nbsp;|&nbsp;
-    <strong>Tema UTS:</strong> Resep Masakan Nusantara<br />
-    <strong>Repositori UTS:</strong> https://github.com/16-123140161-ExaudiAminHutasoit/uts-paw (Branch: <code>p12-postgresql</code>)<br />
-    <strong>Commit B4-1:</strong> <code>162e676cfdadcf407a729307258e02f12c1077d1</code> &nbsp;|&nbsp;
-    <strong>Commit B4-2:</strong> <code>d5205450ea01e5990888e4cd93094d19caea7c71</code> &nbsp;|&nbsp;
-    <strong>Commit B4-3:</strong> <code>8a807c8773bb783da5a3aefdd3ddeebd3ee73d51</code>
+  <!-- HALAMAN 1 -->
+  <h1>Tugas 3 Pengembangan Aplikasi Web</h1>
+  <p class="subtitle">Website UTS dengan PostgreSQL: Resep Masakan Nusantara</p>
+
+  <div class="identitas">
+    <div><b>Nama</b>: Exaudi Amin Hutasoit</div>
+    <div><b>NIM</b>: 123140161</div>
+    <div><b>Kelas</b>: RB</div>
+    <div><b>Teknologi</b>: React + Vite, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL</div>
   </div>
 
-  <h2>1. Rancangan Basis Data dan Diagram ERD (<code>uts_123140161</code>)</h2>
-  <p>Basis data terdiri dari dua tabel berelasi satu-ke-banyak (<code>kategori</code> 1..* <code>item</code>) dengan kebijakan <code>ON DELETE RESTRICT</code> pada <code>item.kategori_id</code> dan indeks <code>ix_item_kategori_id</code>.</p>
-  <svg width="620" height="165" viewBox="0 0 620 165" xmlns="http://www.w3.org/2000/svg" style="border:1px solid #e5e7eb;border-radius:6px;background:#fff;">
-    <rect x="20" y="30" width="210" height="80" rx="6" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.5"/>
-    <rect x="20" y="30" width="210" height="26" rx="6" fill="#1e3a8a"/>
-    <text x="125" y="47" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">kategori</text>
-    <text x="32" y="75" font-size="11" fill="#111">PK  id : SERIAL</text>
-    <text x="32" y="95" font-size="11" fill="#111">UQ  nama : VARCHAR(50) NOT NULL</text>
+  <h2>1. Tautan Repository</h2>
+  <p><strong>Branch <code>p12-postgresql</code>:</strong><br />
+  <a href="https://github.com/16-123140161-ExaudiAminHutasoit/uts-paw/tree/p12-postgresql">https://github.com/16-123140161-ExaudiAminHutasoit/uts-paw/tree/p12-postgresql</a></p>
 
-    <line x1="230" y1="70" x2="320" y2="70" stroke="#1e3a8a" stroke-width="1.5"/>
-    <text x="275" y="62" font-size="11" fill="#1e3a8a" text-anchor="middle">1 : N (RESTRICT)</text>
+  <p><strong>Commit:</strong></p>
+  <div class="commit-list">
+    <div class="commit-row">
+      <span>- <code>162e676</code> Rancangan tabel PostgreSQL, ERD, dan .gitignore</span>
+      <span class="commit-url">https://github.com/16-123140161-ExaudiAminHutasoit/uts-paw/commit/162e676</span>
+    </div>
+    <div class="commit-row">
+      <span>- <code>d520545</code> API FastAPI, model SQLAlchemy, migrasi Alembic, dan seed.py</span>
+      <span class="commit-url">https://github.com/16-123140161-ExaudiAminHutasoit/uts-paw/commit/d520545</span>
+    </div>
+    <div class="commit-row">
+      <span>- <code>8a807c8</code> Hubungkan frontend React ke API dan hapus localStorage</span>
+      <span class="commit-url">https://github.com/16-123140161-ExaudiAminHutasoit/uts-paw/commit/8a807c8</span>
+    </div>
+    <div class="commit-row">
+      <span>- <code>9f5df3e</code> Tambah laporan PDF tugas 3</span>
+      <span class="commit-url">https://github.com/16-123140161-ExaudiAminHutasoit/uts-paw/commit/9f5df3e</span>
+    </div>
+  </div>
 
-    <rect x="320" y="10" width="280" height="145" rx="6" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.5"/>
-    <rect x="320" y="10" width="280" height="26" rx="6" fill="#1e3a8a"/>
-    <text x="460" y="27" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">item</text>
-    <text x="332" y="52" font-size="11" fill="#111">PK  id : SERIAL</text>
-    <text x="332" y="68" font-size="11" fill="#111">UQ  judul : VARCHAR(120) CHECK(len &gt;= 3)</text>
-    <text x="332" y="84" font-size="11" fill="#111">FK  kategori_id : INT (INDEX)</text>
-    <text x="332" y="100" font-size="11" fill="#111">    daerah_asal : VARCHAR(80)</text>
-    <text x="332" y="116" font-size="11" fill="#111">    waktu_masak : VARCHAR(40)</text>
-    <text x="332" y="132" font-size="11" fill="#111">    tingkat_kesulitan : VARCHAR(10) CHECK</text>
-    <text x="332" y="148" font-size="11" fill="#111">    dibuat_pada : TIMESTAMPTZ DEFAULT now()</text>
+  <h2>Cara menjalankan</h2>
+  <p>
+    <code>api/</code>: <code>alembic upgrade head</code> &rarr; <code>python seed.py</code> &rarr; <code>fastapi dev app/main.py</code> (port 8000)<br />
+    <code>app/</code>: <code>npm ci</code> &rarr; <code>npm run dev</code> (port 5173)<br />
+    Password basis data hanya disimpan di <code>api/.env</code> (tidak di-commit).
+  </p>
+
+  <!-- HALAMAN 2 -->
+  <div class="page-break"></div>
+  <h2>2. Diagram Tabel</h2>
+  <p>Relasi <code>kategori</code> 1 - N <code>item</code> (basis data <code>uts_123140161</code>).</p>
+
+  <svg width="650" height="205" viewBox="0 0 650 205" xmlns="http://www.w3.org/2000/svg" style="margin: 8px 0 12px;">
+    <rect x="2" y="8" width="236" height="82" fill="#ffffff" stroke="#0f766e" stroke-width="1.2" />
+    <rect x="2" y="8" width="236" height="28" fill="#134e4a" />
+    <text x="12" y="26" fill="#ffffff" font-size="13" font-weight="bold">kategori</text>
+    <text x="12" y="54" fill="#111827" font-size="11.5" font-weight="bold">id</text>
+    <text x="72" y="54" fill="#374151" font-size="11">SERIAL</text>
+    <text x="165" y="54" fill="#6b7280" font-size="10.5">PK</text>
+    <text x="12" y="76" fill="#111827" font-size="11.5" font-weight="bold">nama</text>
+    <text x="72" y="76" fill="#374151" font-size="11">VARCHAR(50)</text>
+    <text x="155" y="76" fill="#6b7280" font-size="10.5">UNIQUE, NOT NULL</text>
+
+    <line x1="238" y1="42" x2="292" y2="42" stroke="#111827" stroke-width="1.2" />
+    <text x="244" y="36" fill="#111827" font-size="11" font-weight="bold">1</text>
+    <text x="280" y="74" fill="#111827" font-size="11" font-weight="bold">N</text>
+    <line x1="292" y1="42" x2="292" y2="82" stroke="#111827" stroke-width="1.2" />
+    <line x1="292" y1="82" x2="310" y2="82" stroke="#111827" stroke-width="1.2" />
+
+    <rect x="310" y="8" width="336" height="190" fill="#ffffff" stroke="#0f766e" stroke-width="1.2" />
+    <rect x="310" y="8" width="336" height="28" fill="#134e4a" />
+    <text x="320" y="26" fill="#ffffff" font-size="13" font-weight="bold">item</text>
+    <text x="320" y="54" fill="#111827" font-size="11.5" font-weight="bold">id</text>
+    <text x="435" y="54" fill="#374151" font-size="11">SERIAL</text>
+    <text x="530" y="54" fill="#6b7280" font-size="10.5">PK</text>
+
+    <text x="320" y="76" fill="#111827" font-size="11.5" font-weight="bold">judul</text>
+    <text x="435" y="76" fill="#374151" font-size="11">VARCHAR(120)</text>
+    <text x="530" y="76" fill="#6b7280" font-size="10.5">UNIQUE, CHECK (&gt;=3)</text>
+
+    <text x="320" y="98" fill="#111827" font-size="11.5" font-weight="bold">kategori_id</text>
+    <text x="435" y="98" fill="#374151" font-size="11">INTEGER</text>
+    <text x="530" y="98" fill="#6b7280" font-size="10.5">FK, NOT NULL, INDEX</text>
+
+    <text x="320" y="120" fill="#111827" font-size="11.5" font-weight="bold">daerah_asal</text>
+    <text x="435" y="120" fill="#374151" font-size="11">VARCHAR(80)</text>
+    <text x="530" y="120" fill="#6b7280" font-size="10.5">NOT NULL</text>
+
+    <text x="320" y="142" fill="#111827" font-size="11.5" font-weight="bold">waktu_masak</text>
+    <text x="435" y="142" fill="#374151" font-size="11">VARCHAR(40)</text>
+    <text x="530" y="142" fill="#6b7280" font-size="10.5">NOT NULL (rentang)</text>
+
+    <text x="320" y="164" fill="#111827" font-size="11.5" font-weight="bold">tingkat_kesulitan</text>
+    <text x="435" y="164" fill="#374151" font-size="11">VARCHAR(10)</text>
+    <text x="530" y="164" fill="#6b7280" font-size="10.5">CHECK (mudah/sedang/sulit)</text>
+
+    <text x="320" y="186" fill="#111827" font-size="11.5" font-weight="bold">dibuat_pada</text>
+    <text x="435" y="186" fill="#374151" font-size="11">TIMESTAMPTZ</text>
+    <text x="530" y="186" fill="#6b7280" font-size="10.5">DEFAULT now()</text>
   </svg>
 
-  <h2>2. Hasil Pengujian Endpoint API (<code>uji_api.py</code>)</h2>
-  <table>
-    <thead><tr><th>Endpoint</th><th>Input</th><th>Status</th><th>Catatan</th></tr></thead>
-    <tbody>
-      <tr><td>GET /kategori</td><td>-</td><td>200</td><td>6 kategori</td></tr>
-      <tr><td>GET /items</td><td>-</td><td>200</td><td>10 item awal hasil seed.py</td></tr>
-      <tr><td>GET /items?cari=Rendang&amp;kategori=Daging</td><td>cari &amp; kategori</td><td>200</td><td>1 cocok</td></tr>
-      <tr><td>GET /items/1</td><td>-</td><td>200</td><td>Naniura</td></tr>
-      <tr><td>GET /items/9999</td><td>-</td><td>404</td><td>Item tidak ditemukan</td></tr>
-      <tr><td>POST /items</td><td>Sate Lilit (Sedang)</td><td>201</td><td>id=11, tingkatKesulitan dinormalkan ke "sedang"</td></tr>
-      <tr><td>POST /items</td><td>judul duplikat</td><td>409</td><td>Judul resep sudah ada</td></tr>
-      <tr><td>POST /items</td><td>judul=Ab</td><td>422</td><td>String should have at least 3 characters</td></tr>
-      <tr><td>PUT /items/11</td><td>judul &amp; kesulitan baru</td><td>200</td><td>Sate Lilit Bali</td></tr>
-      <tr><td>DELETE /items/11</td><td>-</td><td>204</td><td>Terhapus</td></tr>
-    </tbody>
-  </table>
+  <ul>
+    <li><code>item.kategori_id &rarr; kategori.id</code> dengan <code>ON DELETE RESTRICT</code>: kategori yang masih dipakai resep tidak bisa dihapus.</li>
+    <li><code>UNIQUE(nama)</code> mencegah kategori ganda; <code>UNIQUE(judul)</code> dan <code>CHECK(char_length(btrim(judul)) &gt;= 3)</code> menjaga keunikan dan panjang judul di level basis data.</li>
+    <li><code>CHECK(tingkat_kesulitan IN ('mudah','sedang','sulit'))</code> memastikan nilai baku huruf kecil.</li>
+    <li><code>waktu_masak VARCHAR(40)</code> dipilih karena data awal berupa rentang teks (<code>"3 - 6 jam"</code>, <code>"30 - 60 menit"</code>).</li>
+    <li>Indeks <code>ix_item_kategori_id</code> mempercepat filter item berdasarkan kategori.</li>
+    <li>Tabel dibuat lewat migrasi Alembic <code>308f0d459e19_buat_tabel_kategori_dan_item.py</code>.</li>
+  </ul>
 
-  <h2>3. Bukti Ketahanan Data Setelah Restart Server &amp; Verifikasi <code>psql</code></h2>
-  <p>Pengujian dilakukan dengan menambah resep baru (<code>Rawon</code>) via <code>POST /items</code>, menghentikan proses server FastAPI sepenuhnya, menyalakan server baru, lalu memeriksa <code>GET /items</code> dan <code>psql</code> (kredensial disamarkan).</p>
-  <pre>=== 1. Server pertama (PID 16380), GET /items awal &amp; POST /items ===
+  <!-- HALAMAN 3 -->
+  <div class="page-break"></div>
+  <h2>3. Tangkapan Layar /docs dan Pengujian API</h2>
+  <img class="shot" src="docs.png" alt="Swagger UI /docs" />
+  <p class="caption">Gambar 1. Daftar endpoint API di /docs: GET /kategori, GET/POST /items, dan GET/PUT/DELETE /items/{item_id}.</p>
+
+  <div class="code-box">| Endpoint | Input | Status | Catatan |
+| --- | --- | --- | --- |
+| GET /kategori | - | 200 | 6 kategori |
+| GET /items | - | 200 | 10 item awal hasil seed.py |
+| GET /items?cari=Rendang&amp;kategori=Daging | cari &amp; kategori | 200 | 1 cocok |
+| GET /items/1 | - | 200 | Naniura |
+| GET /items/9999 | - | 404 | Item tidak ditemukan |
+| POST /items | Sate Lilit (Sedang) | 201 | id=11, kesulitan=sedang |
+| POST /items | judul duplikat | 409 | Judul resep sudah ada |
+| POST /items | judul=Ab | 422 | String should have at least 3 characters |
+| PUT /items/11 | judul &amp; kesulitan baru | 200 | Sate Lilit Bali |
+| DELETE /items/11 | - | 204 | Terhapus |</div>
+  <p class="caption">Gambar 2. Hasil pengujian seluruh endpoint menggunakan uji_api.py.</p>
+
+  <!-- HALAMAN 4 -->
+  <div class="page-break"></div>
+  <h2>4. Bukti Data Tetap Ada Setelah Restart</h2>
+  <img class="shot" src="koleksi_sebelum.png" alt="Halaman Koleksi sebelum restart" />
+  <p class="caption">Gambar 3. Sebelum restart: daftar resep (termasuk 'Rawon' id=12) tampil di halaman Koleksi dari API.</p>
+
+  <img class="shot" src="koleksi_mati.png" alt="Halaman Koleksi saat backend dimatikan" />
+  <p class="caption">Gambar 4. Saat backend dimatikan: website menampilkan pesan gagal terhubung ke API.</p>
+
+  <!-- HALAMAN 5 -->
+  <div class="page-break"></div>
+  <div class="code-box">=== 1. Server pertama (PID 16380), GET /items awal &amp; POST /items ===
 Jumlah awal: 10
 POST status: 201 | {"id":12,"judul":"Rawon","kategori":"Daging","daerahAsal":"Jawa Timur","waktuMasak":"2 - 3 jam","tingkatKesulitan":"sedang"}
 
 === 2. Server dimatikan, nyalakan server baru (PID 22740), GET /items ===
-Jumlah sesudah restart: 11
-Item terakhir: {"id":12,"judul":"Rawon","kategori":"Daging","daerahAsal":"Jawa Timur","waktuMasak":"2 - 3 jam","tingkatKesulitan":"sedang"}
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+GET status: 200 | Jumlah sesudah restart: 11 | Item terakhir: {"id":12,"judul":"Rawon",...}</div>
+  <p class="caption">Gambar 5. Log server API dimatikan lalu dinyalakan kembali dengan data tetap berjumlah 11.</p>
 
-=== 3. Cek langsung di psql (DATABASE_URL=postgresql+psycopg://postgres:******@localhost:5432/uts_123140161) ===
- id |      judul       | kategori |   daerah_asal    |  waktu_masak  | tingkat_kesulitan
-----+------------------+----------+------------------+---------------+-------------------
-  1 | Naniura          | Ikan     | Sumatera Utara   | 3 - 6 jam     | sulit
-  2 | Pempek           | Ikan     | Sumatera Selatan | 1 - 1,5 jam   | sedang
-  ...
- 10 | Pindang Patin    | Ikan     | Sumatera Selatan | 30 - 60 menit | mudah
- 12 | Rawon            | Daging   | Jawa Timur       | 2 - 3 jam     | sedang
-(11 rows)</pre>
+  <img class="shot" src="koleksi_sesudah.png" alt="Halaman Koleksi setelah restart" />
+  <p class="caption">Gambar 6. Setelah backend dinyalakan lagi: data resep ('Rawon' dan 10 resep awal) tetap tampil.</p>
 
-  <div class="note">
-    <strong>Catatan Tangkapan Layar Browser:</strong> Saat pembuatan laporan otomatis ini, Chrome remote debugging tidak aktif sehingga tangkapan layar interaktif browser perlu diambil langsung oleh mahasiswa sebelum unggah akhir: (1) Halaman Swagger UI <code>http://localhost:8000/docs</code>, dan (2) Halaman aplikasi React <code>http://localhost:5173/koleksi</code> yang memuat data dari PostgreSQL.
-  </div>
+  <div class="code-box">psql -U postgres -d uts_123140161 -c "SELECT i.id, i.judul, k.nama AS kategori, i.daerah_asal, i.tingkat_kesulitan FROM item i JOIN kategori k ON k.id = i.kategori_id ORDER BY i.id DESC LIMIT 4;"
+
+ id |      judul       | kategori |   daerah_asal    | tingkat_kesulitan
+----+------------------+----------+------------------+-------------------
+ 12 | Rawon            | Daging   | Jawa Timur       | sedang
+ 10 | Pindang Patin    | Ikan     | Sumatera Selatan | mudah
+  9 | Gudeg            | Sayuran  | Yogyakarta       | sedang
+  8 | Gado-gado Betawi | Sayuran  | Jakarta          | mudah
+(4 rows)</div>
+  <p class="caption">Gambar 7. Data tersimpan permanen di PostgreSQL (uts_123140161), dicek lewat psql.</p>
+
+  <p><strong>Kesimpulan:</strong> data tersimpan di PostgreSQL (disk), bukan di memori server atau <code>localStorage</code>, sehingga tetap ada walaupun server API dimatikan lalu dinyalakan kembali maupun browser di-refresh.</p>
 </body>
 </html>
